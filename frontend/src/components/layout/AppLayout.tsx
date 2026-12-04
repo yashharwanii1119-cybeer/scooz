@@ -21,7 +21,7 @@ export const AppLayout: React.FC = () => {
       case '/export':
         return 'Data Export (CSV)';
       default:
-        return 'FootFlow Operations';
+        return 'Scooz Operations';
     }
   };
 

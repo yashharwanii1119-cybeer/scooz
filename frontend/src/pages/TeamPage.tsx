@@ -353,7 +353,7 @@ export const TeamPage: React.FC = () => {
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="name@footflow.in"
+                placeholder="name@scooz.in"
                 className="w-full px-3 py-2 rounded-xl border border-[#D6C7B2] text-xs focus:outline-none focus:ring-2 focus:ring-[#8D5B4C]"
               />
             </div>

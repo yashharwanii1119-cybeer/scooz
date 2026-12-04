@@ -158,9 +158,9 @@ export const api = {
   getExportPreview: (params?: Record<string, string>) =>
     request(`/export/preview${buildQuery(params)}`),
   downloadLeadsCsv: (params?: Record<string, string>) =>
-    downloadCsv('/export/leads', 'footflow-leads.csv', params),
+    downloadCsv('/export/leads', 'scooz-leads.csv', params),
   downloadAccountsCsv: (params?: Record<string, string>) =>
-    downloadCsv('/export/accounts', 'footflow-accounts.csv', params),
+    downloadCsv('/export/accounts', 'scooz-accounts.csv', params),
   downloadTeamCsv: (params?: Record<string, string>) =>
-    downloadCsv('/export/team', 'footflow-team.csv', params),
+    downloadCsv('/export/team', 'scooz-team.csv', params),
 };

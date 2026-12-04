@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed && (
               <div className="truncate">
                 <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-[#FAF7F2] via-[#F5E6D3] to-[#FCD34D] bg-clip-text text-transparent">
-                  FootFlow
+                  Scooz
                 </span>
                 <span className="block text-[10px] uppercase font-bold tracking-widest text-[#D6B89C]">
                   Operations Suite
@@ -81,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!isCollapsed && (
           <div className="mx-3 my-3 p-3 rounded-xl bg-[#3E2723] border border-[#5D4037]">
             <p className="text-xs font-semibold text-[#F5EFE6] truncate">
-              FootFlow Internal Ops
+              Scooz Internal Ops
             </p>
             <div className="flex items-center gap-1.5 mt-1">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />

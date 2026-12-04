@@ -23,7 +23,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick, pageTitle }) => {
         <div>
           <h1 className="text-lg font-bold text-[#2C1A12] leading-tight">{pageTitle}</h1>
           <p className="text-[11px] text-stone-500 hidden sm:block">
-            FootFlow Internal Management System
+            Scooz Internal Management System
           </p>
         </div>
       </div>

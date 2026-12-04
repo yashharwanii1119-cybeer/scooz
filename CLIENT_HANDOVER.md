@@ -1,6 +1,6 @@
-# FootFlow — Client Handover & Operations Guide
+# Scooz — Client Handover & Operations Guide
 
-Welcome to **FootFlow**, your streamlined internal business management system. This guide walks you through everyday usage, first-time login, cloud hosting setup, and local Windows startup.
+Welcome to **Scooz**, your streamlined internal business management system. This guide walks you through everyday usage, first-time login, cloud hosting setup, and local Windows startup.
 
 ---
 
@@ -31,7 +31,7 @@ Welcome to **FootFlow**, your streamlined internal business management system. T
 
 ## 2. Initial Admin Login & Team Setup
 
-When FootFlow starts on a fresh database, it automatically creates one initial Admin account:
+When Scooz starts on a fresh database, it automatically creates one initial Admin account:
 
 | Field | Value |
 | :--- | :--- |

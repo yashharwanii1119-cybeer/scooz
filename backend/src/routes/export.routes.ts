@@ -65,7 +65,7 @@ function sendCsv(res: Response, filenamePrefix: string, csvContent: string) {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader(
     'Content-Disposition',
-    `attachment; filename="footflow-${filenamePrefix}-${dateStr}.csv"`
+    `attachment; filename="scooz-${filenamePrefix}-${dateStr}.csv"`
   );
   return res.send(csvContent);
 }

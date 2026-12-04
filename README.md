@@ -1,4 +1,4 @@
-# FootFlow — Internal Business Management System
+# Scooz — Internal Business Management System
 
 A clean, fast, responsive internal operations suite featuring a warm espresso & sand UI and strictly **5 focused modules**:
 

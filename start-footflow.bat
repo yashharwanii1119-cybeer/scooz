@@ -1,9 +1,9 @@
 @echo off
-title FootFlow - Internal Operations Suite
+title Scooz - Internal Operations Suite
 cd /d "%~dp0"
 
 echo ==================================================
-echo   Starting FootFlow (PostgreSQL + API + Web UI)
+echo   Starting Scooz (PostgreSQL + API + Web UI)
 echo   URL: http://localhost:3000
 echo   Close this window or press Ctrl+C to stop.
 echo ==================================================

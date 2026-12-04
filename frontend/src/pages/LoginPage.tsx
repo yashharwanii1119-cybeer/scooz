@@ -34,7 +34,7 @@ export const LoginPage: React.FC = () => {
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#6D4C41] to-[#D97706] flex items-center justify-center mx-auto mb-4 shadow-xl shadow-[#2C1A12]/20">
             <Briefcase className="text-white" size={32} />
           </div>
-          <h1 className="text-2xl font-black text-[#2C1A12] tracking-tight">FootFlow</h1>
+          <h1 className="text-2xl font-black text-[#2C1A12] tracking-tight">Scooz</h1>
           <p className="text-sm text-stone-600 mt-1">Internal Business Management System</p>
         </div>
 
@@ -63,7 +63,7 @@ export const LoginPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="name@footflow.in"
+                  placeholder="name@scooz.in"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D6C7B2] text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#8D5B4C] focus:border-[#8D5B4C] transition-all"
                 />
               </div>
@@ -96,7 +96,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <p className="text-center text-xs text-stone-500 mt-6">
-          FootFlow — Streamlined Internal Business Management
+          Scooz — Streamlined Internal Business Management
         </p>
       </div>
     </div>

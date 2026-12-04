@@ -95,7 +95,7 @@ function killChildTree(child) {
 async function shutdown(exitCode = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log('\n[Launch] Stopping FootFlow services...');
+  console.log('\n[Launch] Stopping Scooz services...');
 
   for (const child of children) {
     killChildTree(child);
@@ -117,7 +117,7 @@ async function shutdown(exitCode = 0) {
 
 async function main() {
   console.log('=========================================');
-  console.log('  FootFlow — Unified Production Launcher');
+  console.log('  Scooz — Unified Production Launcher');
   console.log('=========================================');
 
   const alreadyRunning = await checkPortOpen(DB_PORT);
