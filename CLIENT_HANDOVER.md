@@ -62,7 +62,7 @@ When FootFlow starts on a fresh database, it automatically creates one initial A
 ### Option B: Vercel (Frontend) + Neon / Render PostgreSQL (Backend & DB)
 1. **Database:** Create a free PostgreSQL database on [Neon](https://neon.tech) or [Render](https://render.com) and copy its `DATABASE_URL`.
 2. **Backend:** Deploy the `backend/` folder to Render/Railway/Koyeb with:
-   - Build Command: `npm install && npm run build`
+   - Build Command: `npm install --include=dev && npm run build`
    - Start Command: `npm start`
    - Env Vars: `NODE_ENV=production`, `DATABASE_URL=<your-db-url>`, `JWT_SECRET=<random-64-char-string>`, `CORS_ORIGIN=https://<your-vercel-app>.vercel.app`
 3. **Frontend:** Import the repo into [Vercel](https://vercel.com), set **Root Directory** to `frontend`, add env var `VITE_API_URL=https://<your-backend-url>`, and deploy (`frontend/vercel.json` handles all page refreshes automatically).
