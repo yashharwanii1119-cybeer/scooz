@@ -1,0 +1,30 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*
+*.env
+**/.env
+**/.env.local
+**/.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Dependencies & Build Outputs
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+
+# Database & Local Storage
+.pgdata/
+**/.pgdata/
+
+# Logs & System
+*.log
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

@@ -1,0 +1,25 @@
+{
+  "name": "footflow",
+  "version": "1.0.0",
+  "description": "FootFlow - Streamlined Internal Business Management System",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/launch.js",
+    "launch": "node scripts/launch.js",
+    "stop": "node backend/scripts/manage-db.js stop",
+    "db:init": "node backend/scripts/manage-db.js init",
+    "db:start": "node backend/scripts/manage-db.js start",
+    "db:stop": "node backend/scripts/manage-db.js stop",
+    "db:push": "cd backend && npx prisma db push",
+    "db:seed": "cd backend && npm run seed",
+    "setup": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"blue,green\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build": "cd backend && npm run build && cd ../frontend && npm run build",
+    "test": "cd backend && npm run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

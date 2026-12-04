@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum LeadStatus {
+  NEW
+  IN_PROGRESS
+  CONVERTED
+  CLOSED
+}
+
+enum AccountEntryType {
+  REVENUE
+  EXPENSE
+}
+
+enum PaymentMode {
+  BANK_TRANSFER
+  UPI
+  CASH
+  NEFT_RTGS
+  CHEQUE
+  CARD
+  OTHER
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  phone        String?
+  active       Boolean  @default(true)
+  tokenVersion Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedLeads  Lead[]         @relation("LeadAssignedTo")
+  createdLeads   Lead[]         @relation("LeadCreatedBy")
+  accountEntries AccountEntry[] @relation("AccountEntryCreatedBy")
+  activityLogs   ActivityLog[]
+
+  @@index([role, active])
+}
+
+model Lead {
+  id           String     @id @default(uuid())
+  leadCode     String     @unique
+  customerName String
+  contactInfo  String
+  requirement  String
+  source       String     @default("Direct Inquiry")
+  status       LeadStatus @default(NEW)
+  enquiryDate  DateTime   @default(now())
+  notes        String?
+  assignedToId String?
+  createdById  String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  assignedTo User? @relation("LeadAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy  User? @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, enquiryDate])
+  @@index([assignedToId])
+}
+
+model AccountEntry {
+  id          String           @id @default(uuid())
+  entryCode   String           @unique
+  type        AccountEntryType
+  amount      Decimal          @db.Decimal(14, 2)
+  category    String
+  description String
+  reference   String?
+  paymentMode PaymentMode      @default(BANK_TRANSFER)
+  entryDate   DateTime         @default(now())
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  createdBy User? @relation("AccountEntryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([type, entryDate])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
