@@ -12,6 +12,15 @@ if (isProd && (!jwtSecret || jwtSecret.includes('replace-with'))) {
   );
 }
 
+const rawCors = (process.env.CORS_ORIGIN || process.env.ALLOWED_ORIGINS || '').trim();
+const corsOrigins =
+  !rawCors || rawCors === '*'
+    ? ['*']
+    : rawCors
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean);
+
 export const config = {
   env: process.env.NODE_ENV || 'development',
   isDev: !isProd,
@@ -20,8 +29,5 @@ export const config = {
   port: parseInt(process.env.PORT || '5001', 10),
   jwtSecret: jwtSecret || 'dev-only-change-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean),
+  corsOrigins,
 };

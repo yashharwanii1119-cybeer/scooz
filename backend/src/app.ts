@@ -24,14 +24,16 @@ const devOrigins = [
   'http://127.0.0.1:3001',
 ];
 
+const allowAllCors = config.corsOrigins.includes('*');
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (config.isDev || config.isTest) {
-        if (devOrigins.includes(origin)) return callback(null, true);
+      if (!origin || allowAllCors) return callback(null, true);
+      if ((config.isDev || config.isTest) && devOrigins.includes(origin)) {
+        return callback(null, true);
       }
-      if (config.allowedOrigins.includes(origin)) {
+      if (config.corsOrigins.includes(origin)) {
         return callback(null, true);
       }
       return callback(null, false);
@@ -48,7 +50,7 @@ app.use(morgan(process.env.NODE_ENV === 'test' ? 'silent' : 'dev'));
 app.get('/health', async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    res.json({
+    res.status(200).json({
       status: 'healthy',
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),

@@ -1,5 +1,19 @@
-const rawBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
-const API_BASE = rawBase ? `${rawBase.replace(/\/+$/, '')}/api` : '/api';
+const rawEnvUrl = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)
+)?.trim();
+
+const normalizedOrigin = rawEnvUrl
+  ? /^https?:\/\//i.test(rawEnvUrl)
+    ? rawEnvUrl.replace(/\/+$/, '')
+    : `https://${rawEnvUrl.replace(/\/+$/, '')}`
+  : '';
+
+const API_BASE = normalizedOrigin
+  ? normalizedOrigin.endsWith('/api')
+    ? normalizedOrigin
+    : `${normalizedOrigin}/api`
+  : '/api';
 
 export const TOKEN_KEY = 'footflow_token';
 
