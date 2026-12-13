@@ -41,7 +41,4 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: footflow-api
-          property: host
+        value: https://footflow-api.onrender.com

@@ -1,21 +1,60 @@
-const rawEnvUrl = (
-  (import.meta.env.VITE_API_URL as string | undefined) ||
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)
-)?.trim();
+const DEFAULT_RENDER_API_ORIGIN = 'https://footflow-api.onrender.com';
+const LOCAL_API_PORT = (import.meta.env.VITE_LOCAL_API_PORT as string | undefined)?.trim() || '5001';
 
-const normalizedOrigin = rawEnvUrl
-  ? /^https?:\/\//i.test(rawEnvUrl)
-    ? rawEnvUrl.replace(/\/+$/, '')
-    : `https://${rawEnvUrl.replace(/\/+$/, '')}`
-  : typeof window !== 'undefined' && window.location.hostname.endsWith('.onrender.com')
-    ? 'https://footflow-api.onrender.com'
-    : '';
+function normalizeOrigin(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed || trimmed.startsWith('/')) {
+    return trimmed;
+  }
 
-const API_BASE = normalizedOrigin
-  ? normalizedOrigin.endsWith('/api')
-    ? normalizedOrigin
-    : `${normalizedOrigin}/api`
-  : '/api';
+  const hasProtocol = /^https?:\/\//i.test(trimmed);
+  const withoutProtocol = trimmed.replace(/^https?:\/\//i, '');
+  const slashIdx = withoutProtocol.indexOf('/');
+  const hostPart = slashIdx === -1 ? withoutProtocol : withoutProtocol.slice(0, slashIdx);
+  const pathPart = slashIdx === -1 ? '' : withoutProtocol.slice(slashIdx);
+  const [hostnameRaw, portRaw] = hostPart.split(':');
+  const hostnameLower = hostnameRaw.toLowerCase();
+
+  if (hostnameLower === 'localhost' || hostnameLower === '127.0.0.1') {
+    const protocol = /^https:\/\//i.test(trimmed) ? 'https://' : 'http://';
+    return `${protocol}${hostPart}${pathPart}`;
+  }
+
+  // Render Blueprint `property: host` returns a bare service name (e.g. `footflow-api`).
+  // Append `.onrender.com` whenever the hostname lacks a domain suffix so browsers can resolve it.
+  const portSuffix = portRaw ? `:${portRaw}` : '';
+  const qualifiedHost = hostnameRaw.includes('.')
+    ? hostPart
+    : `${hostnameRaw}.onrender.com${portSuffix}`;
+  const protocol = hasProtocol && /^http:\/\//i.test(trimmed) ? 'http://' : 'https://';
+  return `${protocol}${qualifiedHost}${pathPart}`;
+}
+
+export function resolveApiBase(): string {
+  const rawEnvUrl = (
+    (import.meta.env.VITE_API_URL as string | undefined) ||
+    (import.meta.env.VITE_API_BASE_URL as string | undefined)
+  )?.trim();
+
+  if (rawEnvUrl) {
+    const origin = normalizeOrigin(rawEnvUrl);
+    return origin.endsWith('/api') ? origin : `${origin}/api`;
+  }
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname.toLowerCase();
+    if (host.endsWith('.onrender.com')) {
+      return `${DEFAULT_RENDER_API_ORIGIN}/api`;
+    }
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return `http://${host}:${LOCAL_API_PORT}/api`;
+    }
+  }
+
+  return '/api';
+}
+
+const API_BASE = resolveApiBase();
 
 export const TOKEN_KEY = 'footflow_token';
 export const ACTIVE_ADMIN_KEY = 'scooz_active_admin';
