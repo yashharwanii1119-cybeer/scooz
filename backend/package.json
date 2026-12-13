@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
-    "start": "prisma db push --accept-data-loss && node dist/server.js",
+    "start": "node dist/server.js",
     "db:init": "node scripts/manage-db.js init",
     "db:start": "node scripts/manage-db.js start",
     "db:stop": "node scripts/manage-db.js stop",

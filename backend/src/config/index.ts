@@ -12,14 +12,21 @@ if (isProd && (!jwtSecret || jwtSecret.includes('replace-with'))) {
   );
 }
 
-const rawCors = (process.env.CORS_ORIGIN || process.env.ALLOWED_ORIGINS || '').trim();
-const corsOrigins =
-  !rawCors || rawCors === '*'
-    ? ['*']
-    : rawCors
-        .split(',')
-        .map((o) => o.trim())
-        .filter(Boolean);
+const rawCors = [
+  process.env.CORS_ORIGIN || '',
+  process.env.FRONTEND_URL || '',
+  process.env.ALLOWED_ORIGINS || '',
+]
+  .join(',')
+  .trim();
+
+const explicitOrigins = rawCors
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const hasExplicitCors = Boolean(process.env.CORS_ORIGIN && process.env.CORS_ORIGIN.trim() !== '*');
+const allowAllCors = !hasExplicitCors || explicitOrigins.includes('*');
 
 export const config = {
   env: process.env.NODE_ENV || 'development',
@@ -29,5 +36,6 @@ export const config = {
   port: parseInt(process.env.PORT || '5001', 10),
   jwtSecret: jwtSecret || 'dev-only-change-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  corsOrigins,
+  allowAllCors,
+  corsOrigins: explicitOrigins,
 };

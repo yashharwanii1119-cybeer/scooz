@@ -16,8 +16,10 @@ export const AppLayout: React.FC = () => {
         return 'Customer Enquiries & Leads';
       case '/accounts':
         return 'Accounts — Revenue & Expenses';
+      case '/materials':
+        return 'Raw Materials (Stock) & Usage';
       case '/team':
-        return 'Team Directory & Access';
+        return 'Labour & Team Payments';
       case '/export':
         return 'Data Export (CSV)';
       default:

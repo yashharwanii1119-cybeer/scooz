@@ -41,15 +41,27 @@ export const getStatusBadge = (status: string) => {
     case 'CONVERTED':
     case 'ACTIVE':
     case 'REVENUE':
+    case 'PAID':
+    case 'SALARY':
+    case 'BONUS':
+    case 'IN_STOCK':
       return <Badge variant="success">{label}</Badge>;
     case 'ADMIN':
+    case 'DAILY_WAGE':
+    case 'PIECE_RATE':
       return <Badge variant="espresso">{label}</Badge>;
     case 'IN_PROGRESS':
+    case 'ADVANCE':
+    case 'PARTIAL':
+    case 'LOW_STOCK':
       return <Badge variant="warning">{label}</Badge>;
     case 'NEW':
       return <Badge variant="info">{label}</Badge>;
     case 'EXPENSE':
     case 'INACTIVE':
+    case 'DEDUCTION':
+    case 'PENDING':
+    case 'OUT_OF_STOCK':
       return <Badge variant="danger">{label}</Badge>;
     case 'CLOSED':
     case 'STAFF':

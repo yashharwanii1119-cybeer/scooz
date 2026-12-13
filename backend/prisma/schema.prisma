@@ -34,12 +34,33 @@ enum PaymentMode {
   OTHER
 }
 
+enum LabourPaymentType {
+  ADVANCE
+  SALARY
+  DAILY_WAGE
+  PIECE_RATE
+  BONUS
+  DEDUCTION
+}
+
+enum LabourPaymentMode {
+  CASH
+  UPI
+  BANK_TRANSFER
+}
+
+enum PurchasePaymentStatus {
+  PAID
+  PENDING
+  PARTIAL
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String
   email        String   @unique
   passwordHash String
-  role         Role     @default(STAFF)
+  role         Role     @default(ADMIN)
   phone        String?
   active       Boolean  @default(true)
   tokenVersion Int      @default(1)
@@ -86,6 +107,7 @@ model AccountEntry {
   reference   String?
   paymentMode PaymentMode      @default(BANK_TRANSFER)
   entryDate   DateTime         @default(now())
+  recordedBy  String?
   createdById String?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
@@ -93,6 +115,107 @@ model AccountEntry {
   createdBy User? @relation("AccountEntryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([type, entryDate])
+}
+
+model Worker {
+  id             String   @id @default(uuid())
+  name           String
+  roleOrWorkType String
+  phone          String?
+  rateType       String   @default("Daily")
+  baseRate       Decimal  @default(0) @db.Decimal(12, 2)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  payments    LabourPayment[]
+  stockUsages StockUsage[]
+
+  @@index([active, name])
+}
+
+model LabourPayment {
+  id             String            @id @default(uuid())
+  paymentCode    String            @unique
+  workerId       String?
+  workerName     String
+  roleOrWorkType String
+  paymentType    LabourPaymentType
+  amount         Decimal           @db.Decimal(14, 2)
+  paymentMode    LabourPaymentMode @default(CASH)
+  paymentDate    DateTime          @default(now())
+  notes          String?
+  recordedBy     String
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  worker Worker? @relation(fields: [workerId], references: [id], onDelete: SetNull)
+
+  @@index([paymentDate, paymentType])
+  @@index([workerId])
+}
+
+model RawMaterial {
+  id                String   @id @default(uuid())
+  materialCode      String   @unique
+  materialName      String   @unique
+  category          String   @default("General")
+  unit              String   @default("pcs")
+  supplierName      String
+  supplierContact   String?
+  unitCost          Decimal  @default(0) @db.Decimal(12, 2)
+  totalPurchased    Decimal  @default(0) @db.Decimal(14, 2)
+  totalUsed         Decimal  @default(0) @db.Decimal(14, 2)
+  currentStock      Decimal  @default(0) @db.Decimal(14, 2)
+  lowStockThreshold Decimal  @default(10) @db.Decimal(14, 2)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  inwards StockInward[]
+  usages  StockUsage[]
+
+  @@index([materialName])
+}
+
+model StockInward {
+  id                String                @id @default(uuid())
+  inwardCode        String                @unique
+  materialId        String
+  supplierName      String
+  supplierContact   String?
+  billNumber        String?
+  quantityPurchased Decimal               @db.Decimal(14, 2)
+  unitCost          Decimal               @db.Decimal(12, 2)
+  totalCost         Decimal               @db.Decimal(14, 2)
+  purchaseDate      DateTime              @default(now())
+  paymentStatus     PurchasePaymentStatus @default(PAID)
+  notes             String?
+  recordedBy        String
+  createdAt         DateTime              @default(now())
+
+  material RawMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@index([materialId, purchaseDate])
+}
+
+model StockUsage {
+  id             String   @id @default(uuid())
+  usageCode      String   @unique
+  materialId     String
+  quantityUsed   Decimal  @db.Decimal(14, 2)
+  usedFor        String
+  workerId       String?
+  usedByWorker   String?
+  remainingAfter Decimal  @db.Decimal(14, 2)
+  usageDate      DateTime @default(now())
+  notes          String?
+  recordedBy     String
+  createdAt      DateTime @default(now())
+
+  material RawMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  worker   Worker?     @relation(fields: [workerId], references: [id], onDelete: SetNull)
+
+  @@index([materialId, usageDate])
 }
 
 model ActivityLog {

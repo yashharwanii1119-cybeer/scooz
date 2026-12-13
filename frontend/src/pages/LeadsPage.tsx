@@ -65,10 +65,10 @@ export const LeadsPage: React.FC = () => {
 
   const loadTeam = async () => {
     try {
-      const res = await api.getTeam({ status: 'ACTIVE' });
+      const res = await api.getTeam();
       if (res.success) setTeamMembers(res.team || []);
     } catch (err) {
-      console.error('Failed to load team members:', err);
+      console.error('Failed to load admins:', err);
     }
   };
 

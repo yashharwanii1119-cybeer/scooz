@@ -7,7 +7,7 @@ import {
   TrendingUp,
   TrendingDown,
   Wallet,
-  ShieldCheck,
+  Package,
   Calendar,
   RefreshCw,
   ArrowRight,
@@ -34,7 +34,7 @@ import { getStatusBadge } from '../components/ui/Badge';
 import { useAuth } from '../context/AuthContext';
 
 export const DashboardPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, activeAdmin } = useAuth();
   const [data, setData] = useState<DashboardStatsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -91,8 +91,8 @@ export const DashboardPage: React.FC = () => {
     return (
       <div className="space-y-6 animate-pulse">
         <div className="h-24 bg-[#EFE7DA] rounded-2xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(6)].map((_, idx) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[...Array(8)].map((_, idx) => (
             <div key={idx} className="h-32 bg-[#EFE7DA] rounded-2xl" />
           ))}
         </div>
@@ -122,7 +122,7 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
-  const { kpis, charts, recentActivity, recentLeads } = data;
+  const { kpis, lowStockMaterials, charts, recentActivity, recentLeads } = data;
   const pieData = charts.leadStatusBreakdown.filter((item) => item.count > 0);
 
   return (
@@ -135,11 +135,11 @@ export const DashboardPage: React.FC = () => {
               Executive Operations Overview
             </h2>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#5D4037] border border-[#D6C7B2] uppercase">
-              {user?.role}
+              ADMIN: {activeAdmin || user?.name}
             </span>
           </div>
           <p className="text-xs text-stone-500 mt-1">
-            Live status across enquiries, revenue & expenses, and team capacity.
+            Live status across enquiries, revenue & expenses, labour payouts, and raw material stock.
           </p>
         </div>
 
@@ -199,8 +199,8 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 6 High-Level KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* 8 Executive KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Leads */}
         <Link
           to="/leads"
@@ -233,7 +233,7 @@ export const DashboardPage: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
-              Active / Pending Enquiries
+              Pending Enquiries
             </span>
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
               <Clock size={18} />
@@ -244,30 +244,6 @@ export const DashboardPage: React.FC = () => {
           </p>
           <p className="text-xs text-stone-500 mt-2">
             {kpis.newLeads} New • {kpis.inProgressLeads} In Progress
-          </p>
-        </Link>
-
-        {/* Active Team Members */}
-        <Link
-          to="/team"
-          className="bg-white p-5 rounded-2xl border border-[#E6DDD0] shadow-sm hover:border-[#8D5B4C] hover:bg-[#FCFBF8] transition-all group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
-              Active Team Members
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#F5EFE6] text-[#5D4037] flex items-center justify-center">
-              <ShieldCheck size={18} />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-[#2C1A12] mt-2">
-            {kpis.activeTeamMembers}
-            <span className="text-sm font-semibold text-stone-400 ml-1.5">
-              / {kpis.totalTeamMembers} total
-            </span>
-          </p>
-          <p className="text-xs text-stone-500 mt-2">
-            {kpis.adminCount} active Admin{kpis.adminCount === 1 ? '' : 's'}
           </p>
         </Link>
 
@@ -319,7 +295,7 @@ export const DashboardPage: React.FC = () => {
               Net Balance
             </span>
             <div className="w-9 h-9 rounded-xl bg-[#3E2723]/10 text-[#3E2723] flex items-center justify-center">
-              <Wallet size={18} />
+              <IndianRupee size={18} />
             </div>
           </div>
           <p
@@ -330,7 +306,74 @@ export const DashboardPage: React.FC = () => {
             {formatCurrency(kpis.netBalance)}
           </p>
           <p className="text-xs text-stone-500 mt-2">
-            {kpis.totalEntries} financial entries tracked
+            {kpis.totalEntries} ledger entries tracked
+          </p>
+        </Link>
+
+        {/* Labour & Team Payouts */}
+        <Link
+          to="/team"
+          className="bg-white p-5 rounded-2xl border border-[#E6DDD0] shadow-sm hover:border-[#8D5B4C] hover:bg-[#FCFBF8] transition-all group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+              Labour & Team Payouts
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-[#F5EFE6] text-[#5D4037] flex items-center justify-center">
+              <Wallet size={18} />
+            </div>
+          </div>
+          <p className="text-2xl font-black text-[#2C1A12] mt-2">
+            {formatCurrency(kpis.totalLabourPaid)}
+          </p>
+          <p className="text-xs text-stone-500 mt-2">
+            {kpis.activeWorkersCount} workers • Advances: {formatCurrency(kpis.totalLabourAdvances)}
+          </p>
+        </Link>
+
+        {/* Raw Material Stock Value */}
+        <Link
+          to="/materials"
+          className="bg-white p-5 rounded-2xl border border-[#E6DDD0] shadow-sm hover:border-teal-400 hover:bg-[#FCFBF8] transition-all group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+              Raw Material Stock Value
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+              <Package size={18} />
+            </div>
+          </div>
+          <p className="text-2xl font-black text-teal-700 mt-2">
+            {formatCurrency(kpis.totalStockValue)}
+          </p>
+          <p className="text-xs text-stone-500 mt-2">
+            {kpis.totalMaterialsCount} material{kpis.totalMaterialsCount === 1 ? '' : 's'} tracked
+          </p>
+        </Link>
+
+        {/* Low-Stock Alerts */}
+        <Link
+          to="/materials"
+          className="bg-white p-5 rounded-2xl border border-[#E6DDD0] shadow-sm hover:border-amber-400 hover:bg-[#FCFBF8] transition-all group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+              Low-Stock Alerts
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <AlertTriangle size={18} />
+            </div>
+          </div>
+          <p
+            className={`text-2xl font-black mt-2 ${
+              kpis.lowStockCount > 0 ? 'text-[#B84A39]' : 'text-[#2C1A12]'
+            }`}
+          >
+            {kpis.lowStockCount}
+          </p>
+          <p className="text-xs text-stone-500 mt-2">
+            {kpis.lowStockCount > 0 ? 'Items needing reorder' : 'All stock levels healthy'}
           </p>
         </Link>
       </div>
@@ -480,8 +523,55 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Live Working Status Feed & Recent Enquiries */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Low-Stock Materials Alert + Live Activity Feed + Latest Enquiries */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Low-Stock Raw Materials Widget */}
+        <div className="bg-white p-5 rounded-2xl border border-[#E6DDD0] shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-[#2C1A12] flex items-center gap-2">
+              <Package size={16} className="text-[#8D5B4C]" />
+              Raw Material Alerts
+            </h3>
+            <Link
+              to="/materials"
+              className="text-xs font-bold text-[#6D4C41] hover:underline flex items-center gap-1"
+            >
+              Stock <ArrowRight size={13} />
+            </Link>
+          </div>
+          {lowStockMaterials.length === 0 ? (
+            <p className="text-xs text-stone-400 py-8 text-center">
+              No low-stock materials right now.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {lowStockMaterials.map((m) => (
+                <div
+                  key={m.id}
+                  className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#2C1A12] truncate">
+                      {m.materialName}
+                    </p>
+                    <p className="text-[11px] text-stone-500 truncate">
+                      Supplier: {m.supplierName}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-black text-[#B84A39] block">
+                      {m.currentStock} {m.unit}
+                    </span>
+                    <span className="text-[10px] text-stone-400">
+                      Min: {m.lowStockThreshold}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Recent Activity Feed */}
         <div className="bg-white p-5 rounded-2xl border border-[#E6DDD0] shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -563,7 +653,7 @@ export const DashboardPage: React.FC = () => {
                       {lead.requirement}
                     </p>
                     <p className="text-[11px] text-stone-400 mt-0.5">
-                      Assigned: {lead.assignedTo?.name || 'Unassigned'} • {lead.source}
+                      Owner: {lead.assignedTo?.name || 'Unassigned'} • {lead.source}
                     </p>
                   </div>
                   <div className="shrink-0">{getStatusBadge(lead.status)}</div>

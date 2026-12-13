@@ -1,37 +1,26 @@
-import bcrypt from 'bcryptjs';
 import prisma from './db/prisma';
-import { Role } from '@prisma/client';
+import { ensureFixedAdmins } from './utils/admin-seed';
 
 async function seed() {
-  console.log('[Seed] Initializing FootFlow production database...');
+  console.log('[Seed] Initializing Scooz database...');
 
-  const existingCount = await prisma.user.count();
-  if (existingCount > 0 && process.env.ALLOW_DESTRUCTIVE_SEED !== 'true') {
-    console.log(
-      '[Seed] Database already contains user records. Skipping reset (set ALLOW_DESTRUCTIVE_SEED=true to wipe and re-initialize).'
-    );
-    return;
+  if (process.env.ALLOW_DESTRUCTIVE_SEED === 'true') {
+    await prisma.stockUsage.deleteMany();
+    await prisma.stockInward.deleteMany();
+    await prisma.rawMaterial.deleteMany();
+    await prisma.labourPayment.deleteMany();
+    await prisma.worker.deleteMany();
+    await prisma.activityLog.deleteMany();
+    await prisma.accountEntry.deleteMany();
+    await prisma.lead.deleteMany();
+    await prisma.user.deleteMany();
   }
 
-  await prisma.activityLog.deleteMany();
-  await prisma.accountEntry.deleteMany();
-  await prisma.lead.deleteMany();
-  await prisma.user.deleteMany();
+  await ensureFixedAdmins();
 
-  const adminHash = await bcrypt.hash('Admin@123', 10);
-
-  const admin = await prisma.user.create({
-    data: {
-      name: 'Administrator',
-      email: 'admin@footflow.in',
-      passwordHash: adminHash,
-      role: Role.ADMIN,
-      active: true,
-    },
-  });
-
-  console.log('[Seed] Production-clean database ready.');
-  console.log(`  Initial Admin: ${admin.email} / Admin@123`);
+  console.log('[Seed] Scooz Admin accounts ready:');
+  console.log('  Honey: honey@scooz.in / Honey@123');
+  console.log('  Akash: akash@scooz.in / Akash@123');
 }
 
 seed()

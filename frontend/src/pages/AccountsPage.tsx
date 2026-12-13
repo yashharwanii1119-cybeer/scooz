@@ -16,6 +16,7 @@ import { AccountEntry, AccountEntryType, PaymentMode } from '../types';
 import { getStatusBadge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
 import { DeleteConfirmationModal } from '../components/ui/DeleteConfirmationModal';
+import { useAuth } from '../context/AuthContext';
 
 const PAYMENT_MODES: PaymentMode[] = [
   'BANK_TRANSFER',
@@ -57,6 +58,7 @@ const emptyForm = {
 };
 
 export const AccountsPage: React.FC = () => {
+  const { activeAdmin } = useAuth();
   const [entries, setEntries] = useState<AccountEntry[]>([]);
   const [summary, setSummary] = useState({
     totalRevenue: 0,
@@ -151,6 +153,7 @@ export const AccountsPage: React.FC = () => {
       const payload = {
         ...form,
         amount: parseFloat(form.amount),
+        recordedBy: activeAdmin,
       };
       if (editingEntry) {
         await api.updateAccountEntry(editingEntry.id, payload);

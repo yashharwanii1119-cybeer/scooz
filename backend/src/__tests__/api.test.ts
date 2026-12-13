@@ -2,49 +2,52 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import app from '../app';
 import prisma from '../db/prisma';
+import { ensureFixedAdmins } from '../utils/admin-seed';
 
-let adminToken = '';
-let tempStaffId = '';
-let tempStaffToken = '';
+let honeyToken = '';
+let akashToken = '';
 
-describe('FootFlow Core 5 Modules Integration Tests', () => {
+describe('Scooz End-to-End Integration Tests', () => {
   beforeAll(async () => {
     await prisma.$connect();
+    await ensureFixedAdmins();
 
-    const adminRes = await request(app)
+    const honeyRes = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'admin@footflow.in', password: 'Admin@123' });
-    expect(adminRes.status).toBe(200);
-    adminToken = adminRes.body.token;
+      .send({ email: 'honey@scooz.in', password: 'Honey@123' });
+    expect(honeyRes.status).toBe(200);
+    expect(honeyRes.body.user.name).toBe('Honey');
+    expect(honeyRes.body.user.role).toBe('ADMIN');
+    honeyToken = honeyRes.body.token;
 
-    // Create a temporary staff user for RBAC testing and clean up in afterAll
-    const staffCreate = await request(app)
-      .post('/api/team')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({
-        name: 'Temp Test Staff',
-        email: 'temp.test.staff@footflow.in',
-        password: 'Password@123',
-        role: 'STAFF',
-      });
-    expect(staffCreate.status).toBe(201);
-    tempStaffId = staffCreate.body.member.id;
-
-    const staffRes = await request(app)
+    const akashRes = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'temp.test.staff@footflow.in', password: 'Password@123' });
-    expect(staffRes.status).toBe(200);
-    tempStaffToken = staffRes.body.token;
+      .send({ email: 'akash@scooz.in', password: 'Akash@123' });
+    expect(akashRes.status).toBe(200);
+    expect(akashRes.body.user.name).toBe('Akash');
+    expect(akashRes.body.user.role).toBe('ADMIN');
+    akashToken = akashRes.body.token;
   });
 
   afterAll(async () => {
-    if (tempStaffId) {
-      await prisma.user.deleteMany({ where: { id: tempStaffId } });
-    }
+    await prisma.stockUsage.deleteMany({
+      where: { usedFor: { contains: 'Vitest Batch' } },
+    });
+    await prisma.stockInward.deleteMany({
+      where: { supplierName: { contains: 'Vitest Supplier' } },
+    });
+    await prisma.rawMaterial.deleteMany({
+      where: { materialName: { contains: 'Vitest Rexine' } },
+    });
+    await prisma.labourPayment.deleteMany({
+      where: { workerName: { contains: 'Vitest Worker' } },
+    });
+    await prisma.worker.deleteMany({
+      where: { name: { contains: 'Vitest Worker' } },
+    });
     await prisma.activityLog.deleteMany({
       where: {
         OR: [
-          { details: { contains: 'Temp Test' } },
           { details: { contains: 'Vitest' } },
           { details: { contains: 'TEST-INV-001' } },
         ],
@@ -53,133 +56,158 @@ describe('FootFlow Core 5 Modules Integration Tests', () => {
     await prisma.$disconnect();
   });
 
-  it('1. Dashboard KPIs & charts return clean structure', async () => {
-    const res = await request(app)
-      .get('/api/dashboard/stats')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(typeof res.body.kpis.totalLeads).toBe('number');
-    expect(typeof res.body.kpis.totalRevenue).toBe('number');
-    expect(typeof res.body.kpis.totalExpenses).toBe('number');
-    expect(res.body.kpis.activeTeamMembers).toBeGreaterThanOrEqual(1);
-    expect(res.body.charts.monthlyTrend.length).toBe(6);
+  it('1. Fixed Admins Honey & Akash are active, and user-invite POST /api/team is removed', async () => {
+    const adminsRes = await request(app)
+      .get('/api/team')
+      .set('Authorization', `Bearer ${honeyToken}`);
+    expect(adminsRes.status).toBe(200);
+    const emails = adminsRes.body.team.map((u: any) => u.email);
+    expect(emails).toContain('honey@scooz.in');
+    expect(emails).toContain('akash@scooz.in');
+
+    const inviteRes = await request(app)
+      .post('/api/team')
+      .set('Authorization', `Bearer ${honeyToken}`)
+      .send({ name: 'Blocked', email: 'blocked@scooz.in', password: 'Password@123' });
+    expect(inviteRes.status).toBe(404);
   });
 
-  it('2. Leads CRUD lifecycle works end-to-end', async () => {
-    const createRes = await request(app)
-      .post('/api/leads')
-      .set('Authorization', `Bearer ${tempStaffToken}`)
+  it('2. Labour Workers & Payment Ledger CRUD calculates totals and tracks recordedBy', async () => {
+    const workerRes = await request(app)
+      .post('/api/labour/workers')
+      .set('Authorization', `Bearer ${honeyToken}`)
       .send({
-        customerName: 'Vitest Client',
-        contactInfo: '+91 99999 00001',
-        requirement: '100 pairs Canvas Sneakers',
-        source: 'Website',
-        status: 'NEW',
+        name: 'Vitest Worker Raju',
+        roleOrWorkType: 'Stitching',
+        phone: '+91 98000 11111',
+        rateType: 'Daily',
+        baseRate: 700,
       });
-    expect(createRes.status).toBe(201);
-    const createdLeadId = createRes.body.lead.id;
-    expect(createRes.body.lead.leadCode).toMatch(/^LD-\d{4}-\d{4}$/);
+    expect(workerRes.status).toBe(201);
+    const workerId = workerRes.body.worker.id;
 
-    const statusRes = await request(app)
-      .patch(`/api/leads/${createdLeadId}/status`)
-      .set('Authorization', `Bearer ${tempStaffToken}`)
-      .send({ status: 'IN_PROGRESS' });
-    expect(statusRes.status).toBe(200);
-    expect(statusRes.body.lead.status).toBe('IN_PROGRESS');
-
-    const delRes = await request(app)
-      .delete(`/api/leads/${createdLeadId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(delRes.status).toBe(200);
-  });
-
-  it('3. Accounts Revenue & Expense CRUD updates running totals and INR CSV export', async () => {
-    const revRes = await request(app)
-      .post('/api/accounts')
-      .set('Authorization', `Bearer ${adminToken}`)
+    const advRes = await request(app)
+      .post('/api/labour/payments')
+      .set('Authorization', `Bearer ${honeyToken}`)
       .send({
-        type: 'REVENUE',
-        amount: 125000,
-        category: 'Wholesale Sales',
-        description: 'Vitest Client Order',
-        reference: 'TEST-INV-001',
+        workerId,
+        workerName: 'Vitest Worker Raju',
+        roleOrWorkType: 'Stitching',
+        paymentType: 'ADVANCE',
+        amount: 2000,
+        paymentMode: 'CASH',
+        recordedBy: 'Honey',
+      });
+    expect(advRes.status).toBe(201);
+    expect(advRes.body.payment.recordedBy).toBe('Honey');
+
+    const wageRes = await request(app)
+      .post('/api/labour/payments')
+      .set('Authorization', `Bearer ${akashToken}`)
+      .send({
+        workerId,
+        workerName: 'Vitest Worker Raju',
+        roleOrWorkType: 'Stitching',
+        paymentType: 'DAILY_WAGE',
+        amount: 3500,
         paymentMode: 'UPI',
+        recordedBy: 'Akash',
       });
-    expect(revRes.status).toBe(201);
-    const revId = revRes.body.entry.id;
-
-    const expRes = await request(app)
-      .post('/api/accounts')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({
-        type: 'EXPENSE',
-        amount: 25000,
-        category: 'Logistics',
-        description: 'Vitest Dispatch',
-        paymentMode: 'BANK_TRANSFER',
-      });
-    expect(expRes.status).toBe(201);
-    const expId = expRes.body.entry.id;
+    expect(wageRes.status).toBe(201);
+    expect(wageRes.body.payment.recordedBy).toBe('Akash');
 
     const listRes = await request(app)
-      .get('/api/accounts')
-      .set('Authorization', `Bearer ${adminToken}`);
+      .get('/api/labour/payments')
+      .set('Authorization', `Bearer ${honeyToken}`);
     expect(listRes.status).toBe(200);
-    expect(listRes.body.summary.netBalance).toBe(
-      listRes.body.summary.totalRevenue - listRes.body.summary.totalExpenses
-    );
-
-    const csvRes = await request(app)
-      .get('/api/export/accounts?type=REVENUE')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(csvRes.status).toBe(200);
-    expect(csvRes.headers['content-type']).toContain('text/csv');
-    expect(csvRes.text.charCodeAt(0)).toBe(0xfeff);
-    expect(csvRes.text).toContain('Entry Code,Type,Category');
-    expect(csvRes.text).toContain('₹1,25,000.00');
-    expect(csvRes.text).not.toContain(',EXPENSE,');
-
-    await request(app)
-      .delete(`/api/accounts/${revId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
-    await request(app)
-      .delete(`/api/accounts/${expId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
+    expect(listRes.body.summary.totalAdvances).toBeGreaterThanOrEqual(2000);
+    expect(listRes.body.summary.totalPaidThisMonth).toBeGreaterThanOrEqual(5500);
+    expect(
+      listRes.body.workerBreakdown.some((w: any) => w.workerName === 'Vitest Worker Raju')
+    ).toBe(true);
   });
 
-  it('4. Team RBAC enforces Admin-only creation and modification', async () => {
-    const forbiddenRes = await request(app)
-      .post('/api/team')
-      .set('Authorization', `Bearer ${tempStaffToken}`)
+  it('3. Raw Materials Inward & Usage tracks stock atomically and prevents negative stock', async () => {
+    const inwardRes = await request(app)
+      .post('/api/materials/inward')
+      .set('Authorization', `Bearer ${honeyToken}`)
       .send({
-        name: 'Unauthorized Add',
-        email: 'unauth@footflow.in',
-        password: 'Password@123',
-        role: 'STAFF',
+        materialName: 'Vitest Rexine Roll',
+        category: 'Upper / Rexine',
+        unit: 'meters',
+        lowStockThreshold: 15,
+        supplierName: 'Vitest Supplier Co',
+        billNumber: 'BILL-101',
+        quantityPurchased: 50,
+        unitCost: 220,
+        paymentStatus: 'PAID',
+        recordedBy: 'Honey',
       });
-    expect(forbiddenRes.status).toBe(403);
+    expect(inwardRes.status).toBe(201);
+    expect(inwardRes.body.inward.totalCost).toBe(11000);
+    expect(inwardRes.body.material.currentStock).toBe(50);
+    const materialId = inwardRes.body.material.id;
 
-    const toggleRes = await request(app)
-      .patch(`/api/team/${tempStaffId}/status`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({ active: false });
-    expect(toggleRes.status).toBe(200);
-    expect(toggleRes.body.member.active).toBe(false);
+    // Attempting to use more than available stock must fail with 400
+    const overUseRes = await request(app)
+      .post('/api/materials/usage')
+      .set('Authorization', `Bearer ${akashToken}`)
+      .send({
+        materialId,
+        quantityUsed: 60,
+        usedFor: 'Vitest Batch Overflow',
+        recordedBy: 'Akash',
+      });
+    expect(overUseRes.status).toBe(400);
+
+    // Valid usage deducts stock cleanly
+    const useRes = await request(app)
+      .post('/api/materials/usage')
+      .set('Authorization', `Bearer ${akashToken}`)
+      .send({
+        materialId,
+        quantityUsed: 20,
+        usedFor: 'Vitest Batch #1',
+        usedByWorker: 'Vitest Worker Raju',
+        recordedBy: 'Akash',
+      });
+    expect(useRes.status).toBe(201);
+    expect(useRes.body.usage.remainingAfter).toBe(30);
+    expect(useRes.body.material.currentStock).toBe(30);
   });
 
-  it('5. Data Export preview & Team CSV include UTF-8 BOM', async () => {
+  it('4. Dashboard KPIs include Labour Payouts and Raw Material Stock metrics', async () => {
+    const res = await request(app)
+      .get('/api/dashboard/stats')
+      .set('Authorization', `Bearer ${honeyToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.kpis.totalLabourPaid).toBeGreaterThanOrEqual(5500);
+    expect(res.body.kpis.totalStockValue).toBeGreaterThanOrEqual(6600);
+    expect(res.body.kpis.totalMaterialsCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it('5. CSV Exports include Labour Payments and Raw Material Stock/Usage with UTF-8 BOM', async () => {
     const previewRes = await request(app)
       .get('/api/export/preview')
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Authorization', `Bearer ${honeyToken}`);
     expect(previewRes.status).toBe(200);
-    expect(previewRes.body.team.rowCount).toBeGreaterThanOrEqual(1);
+    expect(previewRes.body.labourPayments.rowCount).toBeGreaterThanOrEqual(2);
+    expect(previewRes.body.materialsStock.rowCount).toBeGreaterThanOrEqual(1);
+    expect(previewRes.body.materialsPurchases.rowCount).toBeGreaterThanOrEqual(1);
+    expect(previewRes.body.materialsUsage.rowCount).toBeGreaterThanOrEqual(1);
 
-    const teamCsv = await request(app)
-      .get('/api/export/team')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(teamCsv.status).toBe(200);
-    expect(teamCsv.text.charCodeAt(0)).toBe(0xfeff);
-    expect(teamCsv.text).toContain('admin@footflow.in');
+    const labourCsv = await request(app)
+      .get('/api/export/labour-payments')
+      .set('Authorization', `Bearer ${honeyToken}`);
+    expect(labourCsv.status).toBe(200);
+    expect(labourCsv.text.charCodeAt(0)).toBe(0xfeff);
+    expect(labourCsv.text).toContain('Vitest Worker Raju');
+
+    const usageCsv = await request(app)
+      .get('/api/export/materials-usage')
+      .set('Authorization', `Bearer ${akashToken}`);
+    expect(usageCsv.status).toBe(200);
+    expect(usageCsv.text.charCodeAt(0)).toBe(0xfeff);
+    expect(usageCsv.text).toContain('Vitest Rexine Roll');
   });
 });

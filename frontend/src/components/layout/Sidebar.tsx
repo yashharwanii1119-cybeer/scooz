@@ -4,7 +4,8 @@ import {
   LayoutDashboard,
   Users,
   IndianRupee,
-  Shield,
+  Wallet,
+  Package,
   FileSpreadsheet,
   Briefcase,
   ChevronLeft,
@@ -24,7 +25,8 @@ const NAV_ITEMS = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Leads', path: '/leads', icon: Users },
   { name: 'Accounts', path: '/accounts', icon: IndianRupee },
-  { name: 'Team', path: '/team', icon: Shield },
+  { name: 'Raw Materials', path: '/materials', icon: Package },
+  { name: 'Labour & Team', path: '/team', icon: Wallet },
   { name: 'Data Export', path: '/export', icon: FileSpreadsheet },
 ];
 
@@ -34,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobileOpen,
   setIsMobileOpen,
 }) => {
-  const { user, logout } = useAuth();
+  const { user, activeAdmin, logout } = useAuth();
 
   return (
     <>
@@ -77,22 +79,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* Workspace & Role Card */}
+        {/* Active Admin Card */}
         {!isCollapsed && (
           <div className="mx-3 my-3 p-3 rounded-xl bg-[#3E2723] border border-[#5D4037]">
             <p className="text-xs font-semibold text-[#F5EFE6] truncate">
               Scooz Internal Ops
             </p>
-            <div className="flex items-center gap-1.5 mt-1">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-[11px] font-medium text-[#E6D5C3] uppercase tracking-wider">
-                {user?.role || 'STAFF'}
-              </span>
+            <div className="flex items-center justify-between gap-1.5 mt-1">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                <span className="text-[11px] font-bold text-[#E6D5C3] uppercase tracking-wider">
+                  ADMIN: {activeAdmin}
+                </span>
+              </div>
             </div>
           </div>
         )}
 
-        {/* Strictly 5 Navigation Items */}
+        {/* Navigation Items */}
         <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -121,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="p-3 border-t border-[#4A2F23] bg-[#22130D]">
           <div className={`flex items-center gap-3 ${isCollapsed ? 'justify-center' : ''}`}>
             <div className="w-9 h-9 rounded-full bg-[#5D4037] text-[#F5EFE6] font-bold flex items-center justify-center shrink-0 border border-[#8D5B4C] text-sm">
-              {user?.name ? user.name[0].toUpperCase() : 'U'}
+              {user?.name ? user.name[0].toUpperCase() : 'A'}
             </div>
             {!isCollapsed && (
               <div className="flex-1 truncate">

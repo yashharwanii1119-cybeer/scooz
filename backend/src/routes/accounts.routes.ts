@@ -5,6 +5,7 @@ import { requireAuth } from '../middlewares/auth.middleware';
 import prisma from '../db/prisma';
 import { AppError } from '../middlewares/error.middleware';
 import { ActivityService } from '../services/activity.service';
+import { resolveRecordedBy } from '../utils/recorded-by';
 
 const router = Router();
 
@@ -16,6 +17,7 @@ const accountEntrySchema = z.object({
   reference: z.string().trim().optional().nullable(),
   paymentMode: z.nativeEnum(PaymentMode).default(PaymentMode.BANK_TRANSFER),
   entryDate: z.string().optional(),
+  recordedBy: z.string().trim().optional(),
 });
 
 router.get('/', requireAuth, async (req: Request, res: Response, next) => {
@@ -51,6 +53,7 @@ router.get('/', requireAuth, async (req: Request, res: Response, next) => {
           { category: { contains: q, mode: 'insensitive' } },
           { description: { contains: q, mode: 'insensitive' } },
           { reference: { contains: q, mode: 'insensitive' } },
+          { recordedBy: { contains: q, mode: 'insensitive' } },
         ],
       });
     }
@@ -65,7 +68,6 @@ router.get('/', requireAuth, async (req: Request, res: Response, next) => {
           createdBy: { select: { id: true, name: true } },
         },
       }),
-      // Compute overall running totals across date range (even if type filter is active)
       prisma.accountEntry.findMany({
         where: andConditions.some((c) => c.entryDate)
           ? { entryDate: andConditions.find((c) => c.entryDate).entryDate }
@@ -105,6 +107,7 @@ router.get('/', requireAuth, async (req: Request, res: Response, next) => {
 router.post('/', requireAuth, async (req: Request, res: Response, next) => {
   try {
     const data = accountEntrySchema.parse(req.body);
+    const recordedBy = resolveRecordedBy(req, data.recordedBy);
 
     const prefix = data.type === AccountEntryType.REVENUE ? 'REV' : 'EXP';
     const year = new Date().getFullYear();
@@ -130,6 +133,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next) => {
         reference: data.reference || null,
         paymentMode: data.paymentMode,
         entryDate: parsedDate,
+        recordedBy,
         createdById: req.user!.id,
       },
       include: {
@@ -142,7 +146,7 @@ router.post('/', requireAuth, async (req: Request, res: Response, next) => {
       action: data.type === 'REVENUE' ? 'REVENUE_RECORDED' : 'EXPENSE_RECORDED',
       entityType: 'AccountEntry',
       entityId: entry.id,
-      details: `${entry.entryCode} — ${entry.category}: ₹${Number(entry.amount).toLocaleString('en-IN')}`,
+      details: `${entry.entryCode} — ${entry.category}: ₹${Number(entry.amount).toLocaleString('en-IN')} by ${recordedBy}`,
     });
 
     res.status(201).json({
@@ -163,6 +167,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response, next) => {
     }
 
     const data = accountEntrySchema.parse(req.body);
+    const recordedBy = resolveRecordedBy(req, data.recordedBy);
     const parsedDate =
       data.entryDate && !isNaN(Date.parse(data.entryDate))
         ? new Date(data.entryDate)
@@ -178,6 +183,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response, next) => {
         reference: data.reference ?? null,
         paymentMode: data.paymentMode,
         entryDate: parsedDate,
+        recordedBy,
       },
       include: {
         createdBy: { select: { id: true, name: true } },
@@ -189,7 +195,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response, next) => {
       action: 'ACCOUNT_ENTRY_UPDATED',
       entityType: 'AccountEntry',
       entityId: entry.id,
-      details: `${entry.entryCode} — ${entry.category} updated`,
+      details: `${entry.entryCode} — ${entry.category} updated by ${recordedBy}`,
     });
 
     res.json({

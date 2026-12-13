@@ -1,41 +1,24 @@
-import bcrypt from 'bcryptjs';
-import { Role } from '@prisma/client';
 import app from './app';
 import { config } from './config';
 import prisma from './db/prisma';
+import { ensureFixedAdmins } from './utils/admin-seed';
 
 const PORT = config.port;
-
-async function ensureInitialAdmin() {
-  const userCount = await prisma.user.count();
-  if (userCount === 0) {
-    const passwordHash = await bcrypt.hash('Admin@123', 10);
-    await prisma.user.create({
-      data: {
-        name: 'Administrator',
-        email: 'admin@footflow.in',
-        passwordHash,
-        role: Role.ADMIN,
-        active: true,
-      },
-    });
-    console.log('[Seed] Initialized default Admin account (admin@footflow.in).');
-  }
-}
 
 async function bootstrap() {
   try {
     await prisma.$connect();
     console.log('[Database] Connected to PostgreSQL database.');
 
-    await ensureInitialAdmin();
+    await ensureFixedAdmins();
 
     const server = app.listen(PORT, '0.0.0.0', () => {
       console.log('=========================================');
-      console.log('  FootFlow Backend API Running');
+      console.log('  Scooz Backend API Running');
       console.log(`  Port: ${PORT}`);
       console.log(`  Environment: ${config.env}`);
       console.log(`  Health Check: http://localhost:${PORT}/health`);
+      console.log('  Admins: honey@scooz.in / Honey@123 | akash@scooz.in / Akash@123');
       console.log('=========================================');
     });
 

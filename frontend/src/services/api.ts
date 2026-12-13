@@ -16,6 +16,7 @@ const API_BASE = normalizedOrigin
   : '/api';
 
 export const TOKEN_KEY = 'footflow_token';
+export const ACTIVE_ADMIN_KEY = 'scooz_active_admin';
 
 export class ApiError extends Error {
   status: number;
@@ -71,7 +72,11 @@ function buildQuery(params?: Record<string, string>) {
   return q ? `?${q}` : '';
 }
 
-async function downloadCsv(endpoint: string, defaultFilename: string, params?: Record<string, string>) {
+async function downloadCsv(
+  endpoint: string,
+  defaultFilename: string,
+  params?: Record<string, string>
+) {
   const token = localStorage.getItem(TOKEN_KEY);
   const q = buildQuery(params);
   const response = await fetch(`${API_BASE}${endpoint}${q}`, {
@@ -142,17 +147,40 @@ export const api = {
   deleteAccountEntry: (id: string) =>
     request(`/accounts/${id}`, { method: 'DELETE' }),
 
-  // Team
-  getTeam: (params?: Record<string, string>) =>
-    request(`/team${buildQuery(params)}`),
-  createTeamMember: (data: any) =>
-    request('/team', { method: 'POST', body: JSON.stringify(data) }),
-  updateTeamMember: (id: string, data: any) =>
-    request(`/team/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  toggleTeamMemberStatus: (id: string, active: boolean) =>
-    request(`/team/${id}/status`, { method: 'PATCH', body: JSON.stringify({ active }) }),
-  deleteTeamMember: (id: string) =>
-    request(`/team/${id}`, { method: 'DELETE' }),
+  // Fixed Admins (Read-only for Lead assignment)
+  getTeam: () => request('/team'),
+
+  // Labour & Team Payments
+  getWorkers: (params?: Record<string, string>) =>
+    request(`/labour/workers${buildQuery(params)}`),
+  createWorker: (data: any) =>
+    request('/labour/workers', { method: 'POST', body: JSON.stringify(data) }),
+  updateWorker: (id: string, data: any) =>
+    request(`/labour/workers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteWorker: (id: string) =>
+    request(`/labour/workers/${id}`, { method: 'DELETE' }),
+  getLabourPayments: (params?: Record<string, string>) =>
+    request(`/labour/payments${buildQuery(params)}`),
+  createLabourPayment: (data: any) =>
+    request('/labour/payments', { method: 'POST', body: JSON.stringify(data) }),
+  updateLabourPayment: (id: string, data: any) =>
+    request(`/labour/payments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteLabourPayment: (id: string) =>
+    request(`/labour/payments/${id}`, { method: 'DELETE' }),
+
+  // Raw Materials (Stock) & Usage History
+  getMaterialsOverview: (params?: Record<string, string>) =>
+    request(`/materials${buildQuery(params)}`),
+  updateMaterial: (id: string, data: any) =>
+    request(`/materials/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  logStockInward: (data: any) =>
+    request('/materials/inward', { method: 'POST', body: JSON.stringify(data) }),
+  logStockUsage: (data: any) =>
+    request('/materials/usage', { method: 'POST', body: JSON.stringify(data) }),
+  deleteStockInward: (id: string) =>
+    request(`/materials/inward/${id}`, { method: 'DELETE' }),
+  deleteStockUsage: (id: string) =>
+    request(`/materials/usage/${id}`, { method: 'DELETE' }),
 
   // Data Export
   getExportPreview: (params?: Record<string, string>) =>
@@ -161,6 +189,12 @@ export const api = {
     downloadCsv('/export/leads', 'scooz-leads.csv', params),
   downloadAccountsCsv: (params?: Record<string, string>) =>
     downloadCsv('/export/accounts', 'scooz-accounts.csv', params),
-  downloadTeamCsv: (params?: Record<string, string>) =>
-    downloadCsv('/export/team', 'scooz-team.csv', params),
+  downloadLabourPaymentsCsv: (params?: Record<string, string>) =>
+    downloadCsv('/export/labour-payments', 'scooz-labour-payments.csv', params),
+  downloadMaterialsStockCsv: () =>
+    downloadCsv('/export/materials-stock', 'scooz-materials-stock.csv'),
+  downloadMaterialsPurchasesCsv: (params?: Record<string, string>) =>
+    downloadCsv('/export/materials-purchases', 'scooz-materials-purchases.csv', params),
+  downloadMaterialsUsageCsv: (params?: Record<string, string>) =>
+    downloadCsv('/export/materials-usage', 'scooz-materials-usage.csv', params),
 };

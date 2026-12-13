@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User } from '../types';
-import { api, TOKEN_KEY } from '../services/api';
+import { AdminName, User } from '../types';
+import { ACTIVE_ADMIN_KEY, api, TOKEN_KEY } from '../services/api';
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   isAdmin: boolean;
+  activeAdmin: AdminName;
+  setActiveAdmin: (name: AdminName) => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -14,16 +16,33 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function normalizeAdminName(name?: string | null): AdminName {
+  return name === 'Akash' ? 'Akash' : 'Honey';
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem(TOKEN_KEY));
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [activeAdmin, setActiveAdminState] = useState<AdminName>(() =>
+    normalizeAdminName(localStorage.getItem(ACTIVE_ADMIN_KEY))
+  );
+
+  const setActiveAdmin = (name: AdminName) => {
+    localStorage.setItem(ACTIVE_ADMIN_KEY, name);
+    setActiveAdminState(name);
+  };
 
   const fetchProfile = async () => {
     try {
       const res = await api.getMe();
       if (res.success) {
         setUser(res.user);
+        if (!localStorage.getItem(ACTIVE_ADMIN_KEY)) {
+          const detected = normalizeAdminName(res.user.name);
+          localStorage.setItem(ACTIVE_ADMIN_KEY, detected);
+          setActiveAdminState(detected);
+        }
       }
     } catch {
       localStorage.removeItem(TOKEN_KEY);
@@ -50,6 +69,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem(TOKEN_KEY, res.token);
         setToken(res.token);
         setUser(res.user);
+        const detected = normalizeAdminName(res.user?.name);
+        localStorage.setItem(ACTIVE_ADMIN_KEY, detected);
+        setActiveAdminState(detected);
       }
     } finally {
       setIsLoading(false);
@@ -58,6 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(ACTIVE_ADMIN_KEY);
     setToken(null);
     setUser(null);
   };
@@ -69,6 +92,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         token,
         isLoading,
         isAdmin: user?.role === 'ADMIN',
+        activeAdmin,
+        setActiveAdmin,
         login,
         logout,
         refreshUser: fetchProfile,

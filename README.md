@@ -1,12 +1,13 @@
 # Scooz — Internal Business Management System
 
-A clean, fast, responsive internal operations suite featuring a warm espresso & sand UI and strictly **5 focused modules**:
+A clean, fast, responsive internal operations suite featuring a warm espresso & sand UI across **6 integrated modules**:
 
-1. **Dashboard (`/dashboard`)** — Executive KPIs (Total Leads, Active Enquiries, Total Revenue, Total Expenses, Net Balance, Active Team), 6-month Revenue vs. Expenses chart (`₹`), Lead Pipeline breakdown, and live activity feed.
-2. **Leads (`/leads`)** — Customer enquiries CRUD with search, status/assignee filtering, and quick inline status updates (`NEW`, `IN_PROGRESS`, `CONVERTED`, `CLOSED`).
-3. **Accounts (`/accounts`)** — Revenue & Expense ledger with Indian Rupee (`₹`, `en-IN`) formatting, running profit totals, date-range/type filters, and full CRUD.
-4. **Team (`/team`)** — Admin-controlled member management (`ADMIN` / `STAFF`, `Active` / `Inactive`) with strict role-based access control.
-5. **Data Export (`/export`)** — Live row count, column, and sample row previews with one-click UTF-8 BOM (`\uFEFF`) `.csv` downloads compatible with Microsoft Excel and Google Sheets.
+1. **Dashboard (`/dashboard`)** — Executive KPIs (Leads, Revenue, Expenses, Net Balance, Labour & Team Payouts, Raw Material Stock Value, Low-Stock Alerts), 6-month Revenue vs. Expenses chart (`₹`), Lead Pipeline breakdown, and live activity feed.
+2. **Leads (`/leads`)** — Customer enquiries CRUD with search, status/admin owner filtering, and quick inline status updates (`NEW`, `IN_PROGRESS`, `CONVERTED`, `CLOSED`).
+3. **Accounts (`/accounts`)** — Revenue & Expense ledger with Indian Rupee (`₹`, `en-IN`) formatting, running profit totals, date-range/type filters, and `recordedBy` tracking (`Honey` / `Akash`).
+4. **Raw Materials (`/materials`)** — Inventory & inward purchase tracking (material, supplier, unit cost `₹`, total purchased/used, available stock, low-stock alerts) plus atomic production **Usage History** with negative-stock prevention.
+5. **Labour & Team (`/team`)** — Payroll workers roster (no user login/joining workflows) and complete **Labour & Team Money History** ledger (Daily Wage, Piece-Rate, Salary, Advance, Bonus, Deduction) with monthly totals, advance balances, and worker-wise breakdown.
+6. **Data Export (`/export`)** — Live row count, column, and sample row previews with one-click UTF-8 BOM (`\uFEFF`) `.csv` downloads for Leads, Accounts, Labour Payments, Raw Material Stock, Purchases, and Usage History.
 
 ---
 
@@ -26,10 +27,8 @@ git clone https://github.com/yashharwanii1119-cybeer/scooz.git
 cd scooz
 npm run setup
 ```
-*(Or manually run `npm install` in the root, `backend/`, and `frontend/` directories.)*
 
 ### 2. Configure Environment Variables
-Copy the example environment file and set your own `JWT_SECRET`:
 ```bash
 # Windows PowerShell
 Copy-Item backend\.env.example backend\.env
@@ -37,10 +36,9 @@ Copy-Item backend\.env.example backend\.env
 # macOS / Linux
 cp backend/.env.example backend/.env
 ```
-*(Optional)* Copy `frontend/.env.example` to `frontend/.env` if pointing the frontend at a remote API URL (`VITE_API_BASE_URL`).
+*(Optional)* Copy `frontend/.env.example` to `frontend/.env` if pointing the frontend at a remote API URL (`VITE_API_URL`).
 
-### 3. Initialize Database & Seed Initial Admin
-Start the embedded PostgreSQL cluster (`port 5434`), push the Prisma schema, and create the initial Admin user:
+### 3. Initialize Database & Seed Fixed Admins
 ```bash
 npm run db:init
 npm run db:start
@@ -62,23 +60,13 @@ npm run db:stop
 
 ---
 
-## Default Initial Admin Login
+## Fixed Admin Accounts (Honey & Akash)
 
-| Role | Email / Login ID | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@footflow.in` | `Admin@123` |
+User self-signup and team-joining workflows are disabled. Scooz is operated by two fixed Admin accounts:
 
-> **Security Reminder:** Change the default password or create a new Admin account and deactivate the default one immediately upon first login in production.
+| Admin | Email / Login ID | Default Password | Role |
+| :--- | :--- | :--- | :--- |
+| **Honey** | `honey@scooz.in` | `Honey@123` | `ADMIN` |
+| **Akash** | `akash@scooz.in` | `Akash@123` | `ADMIN` |
 
----
-
-## Hosting Options
-
-- **Frontend (`frontend/`):** Deploy as a static Vite build (`npm run build`, output `frontend/dist`) to **Vercel**, **Netlify**, or **Cloudflare Pages**. Set `VITE_API_BASE_URL` to your deployed backend URL.
-- **Backend (`backend/`) & PostgreSQL:** Deploy to **Render**, **Railway**, **Fly.io**, or a **VPS** using a managed PostgreSQL instance (`DATABASE_URL`). Set `NODE_ENV=production`, a strong 64-character `JWT_SECRET`, and `ALLOWED_ORIGINS` to your frontend domain, then run:
-  ```bash
-  npm run build
-  npx prisma db push
-  npm run seed
-  npm start
-  ```
+Use the **Recording as: Honey | Akash** selector in the top header to tag who recorded each payment, purchase, or stock usage entry.

@@ -45,13 +45,14 @@ router.get('/stats', requireAuth, async (req: Request, res: Response, next) => {
     const dateRange = buildDateRange(timeFilter, from, to);
     const leadDateWhere = dateRange ? { enquiryDate: dateRange } : {};
     const accountDateWhere = dateRange ? { entryDate: dateRange } : {};
+    const labourDateWhere = dateRange ? { paymentDate: dateRange } : {};
 
     const [
       leads,
       accountEntries,
-      totalTeamMembers,
-      activeTeamMembers,
-      adminCount,
+      labourPayments,
+      activeWorkersCount,
+      rawMaterials,
       recentActivity,
       recentLeads,
     ] = await Promise.all([
@@ -64,9 +65,24 @@ router.get('/stats', requireAuth, async (req: Request, res: Response, next) => {
         select: { id: true, type: true, amount: true, entryDate: true, category: true },
         orderBy: { entryDate: 'asc' },
       }),
-      prisma.user.count(),
-      prisma.user.count({ where: { active: true } }),
-      prisma.user.count({ where: { role: 'ADMIN', active: true } }),
+      prisma.labourPayment.findMany({
+        where: labourDateWhere,
+        select: { id: true, paymentType: true, amount: true, paymentDate: true },
+      }),
+      prisma.worker.count({ where: { active: true } }),
+      prisma.rawMaterial.findMany({
+        orderBy: { currentStock: 'asc' },
+        select: {
+          id: true,
+          materialCode: true,
+          materialName: true,
+          unit: true,
+          supplierName: true,
+          unitCost: true,
+          currentStock: true,
+          lowStockThreshold: true,
+        },
+      }),
       prisma.activityLog.findMany({
         take: 12,
         orderBy: { createdAt: 'desc' },
@@ -94,19 +110,59 @@ router.get('/stats', requireAuth, async (req: Request, res: Response, next) => {
 
     let totalRevenue = 0;
     let totalExpenses = 0;
-
     for (const entry of accountEntries) {
       const amt = Number(entry.amount);
-      if (entry.type === 'REVENUE') {
-        totalRevenue += amt;
+      if (entry.type === 'REVENUE') totalRevenue += amt;
+      else totalExpenses += amt;
+    }
+    const netBalance = totalRevenue - totalExpenses;
+
+    // Labour payouts KPI
+    let totalLabourPaid = 0;
+    let totalLabourAdvances = 0;
+    for (const lp of labourPayments) {
+      const amt = Number(lp.amount);
+      if (lp.paymentType === 'ADVANCE') {
+        totalLabourAdvances += amt;
+        totalLabourPaid += amt;
+      } else if (lp.paymentType === 'DEDUCTION') {
+        totalLabourPaid -= amt;
       } else {
-        totalExpenses += amt;
+        totalLabourPaid += amt;
       }
     }
 
-    const netBalance = totalRevenue - totalExpenses;
+    // Raw material stock KPIs
+    let totalStockValue = 0;
+    const lowStockMaterials: {
+      id: string;
+      materialCode: string;
+      materialName: string;
+      unit: string;
+      supplierName: string;
+      currentStock: number;
+      lowStockThreshold: number;
+    }[] = [];
 
-    // Build 6-month trend for chart (always covers last 6 months for clean visualization)
+    for (const mat of rawMaterials) {
+      const stk = Number(mat.currentStock);
+      const cost = Number(mat.unitCost);
+      const thresh = Number(mat.lowStockThreshold);
+      totalStockValue += stk * cost;
+      if (stk <= thresh) {
+        lowStockMaterials.push({
+          id: mat.id,
+          materialCode: mat.materialCode,
+          materialName: mat.materialName,
+          unit: mat.unit,
+          supplierName: mat.supplierName,
+          currentStock: stk,
+          lowStockThreshold: thresh,
+        });
+      }
+    }
+
+    // Build 6-month trend for chart
     const now = new Date();
     const monthlyTrend: {
       month: string;
@@ -169,10 +225,15 @@ router.get('/stats', requireAuth, async (req: Request, res: Response, next) => {
         totalExpenses,
         netBalance,
         totalEntries: accountEntries.length,
-        activeTeamMembers,
-        totalTeamMembers,
-        adminCount,
+        totalLabourPaid: Math.max(0, totalLabourPaid),
+        totalLabourAdvances,
+        labourPaymentCount: labourPayments.length,
+        activeWorkersCount,
+        totalStockValue: Number(totalStockValue.toFixed(2)),
+        lowStockCount: lowStockMaterials.length,
+        totalMaterialsCount: rawMaterials.length,
       },
+      lowStockMaterials: lowStockMaterials.slice(0, 6),
       charts: {
         monthlyTrend,
         leadStatusBreakdown,
