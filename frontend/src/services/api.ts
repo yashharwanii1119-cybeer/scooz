@@ -7,7 +7,9 @@ const normalizedOrigin = rawEnvUrl
   ? /^https?:\/\//i.test(rawEnvUrl)
     ? rawEnvUrl.replace(/\/+$/, '')
     : `https://${rawEnvUrl.replace(/\/+$/, '')}`
-  : '';
+  : typeof window !== 'undefined' && window.location.hostname.endsWith('.onrender.com')
+    ? 'https://footflow-api.onrender.com'
+    : '';
 
 const API_BASE = normalizedOrigin
   ? normalizedOrigin.endsWith('/api')
