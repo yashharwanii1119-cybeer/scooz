@@ -486,4 +486,18 @@ router.delete('/usage/:id', requireAuth, async (req: Request, res: Response, nex
   }
 });
 
+// Delete a raw material (and its associated logs)
+router.delete('/:id', requireAuth, async (req: Request, res: Response, next) => {
+  try {
+    const id = String(req.params.id);
+    const existing = await prisma.rawMaterial.findUnique({ where: { id } });
+    if (!existing) throw new AppError('Raw material not found', 404);
+
+    await prisma.rawMaterial.delete({ where: { id } });
+    res.json({ success: true, message: 'Raw material deleted successfully' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
