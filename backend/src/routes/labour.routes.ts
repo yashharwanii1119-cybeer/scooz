@@ -401,7 +401,8 @@ router.put('/payments/:id', requireAuth, async (req: Request, res: Response, nex
     if (!existing) throw new AppError('Payment record not found', 404);
 
     const data = paymentSchema.parse(req.body);
-    const recordedBy = resolveRecordedBy(req, data.recordedBy);
+    const updatedBy = resolveRecordedBy(req);
+    const recordedBy = existing.recordedBy || updatedBy;
 
     let workerId: string | null = null;
     if (data.workerId) {
@@ -438,7 +439,7 @@ router.put('/payments/:id', requireAuth, async (req: Request, res: Response, nex
       action: 'LABOUR_PAYMENT_UPDATED',
       entityType: 'LabourPayment',
       entityId: payment.id,
-      details: `${payment.paymentCode} — ${payment.workerName} updated by ${recordedBy}`,
+      details: `${payment.paymentCode} — ${payment.workerName} updated by ${updatedBy}`,
     });
 
     res.json({

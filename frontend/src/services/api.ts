@@ -57,7 +57,6 @@ export function resolveApiBase(): string {
 const API_BASE = resolveApiBase();
 
 export const TOKEN_KEY = 'footflow_token';
-export const ACTIVE_ADMIN_KEY = 'scooz_active_admin';
 
 export class ApiError extends Error {
   status: number;

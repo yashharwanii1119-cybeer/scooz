@@ -167,7 +167,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response, next) => {
     }
 
     const data = accountEntrySchema.parse(req.body);
-    const recordedBy = resolveRecordedBy(req, data.recordedBy);
+    const updatedBy = resolveRecordedBy(req);
+    const recordedBy = existing.recordedBy || updatedBy;
     const parsedDate =
       data.entryDate && !isNaN(Date.parse(data.entryDate))
         ? new Date(data.entryDate)
@@ -195,7 +196,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response, next) => {
       action: 'ACCOUNT_ENTRY_UPDATED',
       entityType: 'AccountEntry',
       entityId: entry.id,
-      details: `${entry.entryCode} — ${entry.category} updated by ${recordedBy}`,
+      details: `${entry.entryCode} — ${entry.category} updated by ${updatedBy}`,
     });
 
     res.json({

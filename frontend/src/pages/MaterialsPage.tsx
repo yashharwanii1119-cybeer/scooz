@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import {
-  AdminName,
   PurchasePaymentStatus,
   RawMaterial,
   StockInward,
@@ -40,7 +39,7 @@ const MATERIAL_CATEGORIES = [
 const PAYMENT_STATUSES: PurchasePaymentStatus[] = ['PAID', 'PENDING', 'PARTIAL'];
 
 export const MaterialsPage: React.FC = () => {
-  const { activeAdmin } = useAuth();
+  const { user } = useAuth();
   const [materials, setMaterials] = useState<RawMaterial[]>([]);
   const [inwards, setInwards] = useState<StockInward[]>([]);
   const [usages, setUsages] = useState<StockUsage[]>([]);
@@ -75,7 +74,6 @@ export const MaterialsPage: React.FC = () => {
     purchaseDate: new Date().toISOString().split('T')[0],
     paymentStatus: 'PAID' as PurchasePaymentStatus,
     notes: '',
-    recordedBy: activeAdmin as AdminName,
   });
   const [savingPurchase, setSavingPurchase] = useState(false);
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
@@ -90,7 +88,6 @@ export const MaterialsPage: React.FC = () => {
     usedByWorker: '',
     usageDate: new Date().toISOString().split('T')[0],
     notes: '',
-    recordedBy: activeAdmin as AdminName,
   });
   const [savingUsage, setSavingUsage] = useState(false);
   const [usageError, setUsageError] = useState<string | null>(null);
@@ -168,7 +165,6 @@ export const MaterialsPage: React.FC = () => {
       purchaseDate: new Date().toISOString().split('T')[0],
       paymentStatus: 'PAID',
       notes: '',
-      recordedBy: activeAdmin,
     });
     setIsPurchaseModalOpen(true);
   };
@@ -184,7 +180,6 @@ export const MaterialsPage: React.FC = () => {
       usedByWorker: '',
       usageDate: new Date().toISOString().split('T')[0],
       notes: '',
-      recordedBy: activeAdmin,
     });
     setIsUsageModalOpen(true);
   };
@@ -995,21 +990,11 @@ export const MaterialsPage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1">
-                Recorded By (Admin) *
+                Recorded By
               </label>
-              <select
-                value={purchaseForm.recordedBy}
-                onChange={(e) =>
-                  setPurchaseForm({
-                    ...purchaseForm,
-                    recordedBy: e.target.value as AdminName,
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-[#D6C7B2] text-xs bg-white"
-              >
-                <option value="Honey">Honey</option>
-                <option value="Akash">Akash</option>
-              </select>
+              <div className="w-full px-3 py-2 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] text-xs font-semibold text-[#3E2723]">
+                {user?.name || 'Admin'}
+              </div>
             </div>
           </div>
 
@@ -1168,21 +1153,11 @@ export const MaterialsPage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1">
-                Recorded By (Admin) *
+                Recorded By
               </label>
-              <select
-                value={usageForm.recordedBy}
-                onChange={(e) =>
-                  setUsageForm({
-                    ...usageForm,
-                    recordedBy: e.target.value as AdminName,
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-[#D6C7B2] text-xs bg-white"
-              >
-                <option value="Honey">Honey</option>
-                <option value="Akash">Akash</option>
-              </select>
+              <div className="w-full px-3 py-2 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] text-xs font-semibold text-[#3E2723]">
+                {user?.name || 'Admin'}
+              </div>
             </div>
           </div>
 

@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import {
-  AdminName,
   LabourPayment,
   LabourPaymentMode,
   LabourPaymentType,
@@ -56,7 +55,7 @@ const WORK_TYPES = [
 const RATE_TYPES = ['Daily', 'Piece-Rate', 'Monthly'];
 
 export const TeamPage: React.FC = () => {
-  const { activeAdmin } = useAuth();
+  const { user } = useAuth();
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [payments, setPayments] = useState<LabourPayment[]>([]);
   const [breakdown, setBreakdown] = useState<WorkerPaymentBreakdown[]>([]);
@@ -91,7 +90,6 @@ export const TeamPage: React.FC = () => {
     paymentMode: 'CASH' as LabourPaymentMode,
     paymentDate: new Date().toISOString().split('T')[0],
     notes: '',
-    recordedBy: activeAdmin as AdminName,
   });
   const [savingPayment, setSavingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
@@ -176,7 +174,6 @@ export const TeamPage: React.FC = () => {
       paymentMode: 'CASH',
       paymentDate: new Date().toISOString().split('T')[0],
       notes: '',
-      recordedBy: activeAdmin,
     });
     setIsPaymentModalOpen(true);
   };
@@ -195,7 +192,6 @@ export const TeamPage: React.FC = () => {
         ? new Date(payment.paymentDate).toISOString().split('T')[0]
         : new Date().toISOString().split('T')[0],
       notes: payment.notes || '',
-      recordedBy: payment.recordedBy === 'Akash' ? 'Akash' : 'Honey',
     });
     setIsPaymentModalOpen(true);
   };
@@ -939,21 +935,11 @@ export const TeamPage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1">
-                Recorded By (Admin) *
+                Recorded By
               </label>
-              <select
-                value={paymentForm.recordedBy}
-                onChange={(e) =>
-                  setPaymentForm({
-                    ...paymentForm,
-                    recordedBy: e.target.value as AdminName,
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-[#D6C7B2] text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#8D5B4C]"
-              >
-                <option value="Honey">Honey</option>
-                <option value="Akash">Akash</option>
-              </select>
+              <div className="w-full px-3 py-2 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] text-xs font-semibold text-[#3E2723]">
+                {editingPayment ? editingPayment.recordedBy : user?.name || 'Admin'}
+              </div>
             </div>
           </div>
 

@@ -36,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobileOpen,
   setIsMobileOpen,
 }) => {
-  const { user, activeAdmin, logout } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
     <>
@@ -89,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                 <span className="text-[11px] font-bold text-[#E6D5C3] uppercase tracking-wider">
-                  ADMIN: {activeAdmin}
+                  ADMIN: {user?.name || 'Admin'}
                 </span>
               </div>
             </div>

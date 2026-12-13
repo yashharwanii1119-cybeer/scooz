@@ -34,7 +34,7 @@ import { getStatusBadge } from '../components/ui/Badge';
 import { useAuth } from '../context/AuthContext';
 
 export const DashboardPage: React.FC = () => {
-  const { user, activeAdmin } = useAuth();
+  const { user } = useAuth();
   const [data, setData] = useState<DashboardStatsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -135,7 +135,7 @@ export const DashboardPage: React.FC = () => {
               Executive Operations Overview
             </h2>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#5D4037] border border-[#D6C7B2] uppercase">
-              ADMIN: {activeAdmin || user?.name}
+              ADMIN: {user?.name || 'Admin'}
             </span>
           </div>
           <p className="text-xs text-stone-500 mt-1">
